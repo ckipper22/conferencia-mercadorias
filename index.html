@@ -5,260 +5,113 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Conferência de Mercadorias Profissional</title>
 <style>
-  :root{--bg:#f4f6f9;--card:#fff;--primary:#007bff;--green:#28a745;--red:#dc3545;--orange:#ff9800;--yellow:#fff3cd;}
+  :root{--bg:#f4f6f9;--card:#fff;--primary:#007bff;--green:#28a745;--red:#dc3545;--orange:#ff9800;--muted:#6c757d;}
   *{box-sizing:border-box;}
-  body{font-family:Arial, sans-serif; background:var(--bg); padding:20px;}
-  .container{max-width:1200px; margin:auto; background:var(--card); padding:20px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.1); position: relative;}
-  h1{margin:0 0 16px; text-align:center;}
+  body{font-family:Arial, sans-serif; background:var(--bg); padding:20px; margin:0;}
+  .container{max-width:1200px; margin:auto; background:var(--card); padding:20px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.1); position:relative;}
+  h1{margin:0 0 16px; text-align:center; padding:0 130px;}
   .top{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;}
-  .top > *{flex:1; padding:0;}
+  .top > *{flex:1 1 280px;}
   input[type=file], input[type=text]{padding:10px; width:100%; font-size:14px; border-radius:6px; border:1px solid #ccc;}
-  table{width:100%; border-collapse:collapse; margin-top:16px; transition: all 0.2s;}
-  th, td{border:1px solid #ddd; padding:8px; text-align:center; transition: background 0.3s;}
+  #codigoInput{font-size:16px; border:2px solid var(--primary);}
+  .table-wrap{overflow-x:auto;}
+  table{width:100%; border-collapse:collapse; margin-top:16px;}
+  th, td{border:1px solid #ddd; padding:8px; text-align:center; transition:background 0.3s;}
   th{background:var(--primary); color:#fff;}
   tr:nth-child(even){background:#f9f9f9;}
+  td.desc{text-align:left;}
   .btn-add{background:var(--green); color:#fff; border:none; padding:4px 8px; cursor:pointer; border-radius:4px;}
   .btn-sub{background:var(--red); color:#fff; border:none; padding:4px 8px; cursor:pointer; border-radius:4px;}
   .ok{color:green; font-weight:700;}
   .faltando{color:var(--red); font-weight:700;}
   .amais{color:var(--orange); font-weight:700;}
+  .pendente{color:var(--muted); font-weight:700;}
   .section-title{margin-top:20px; font-weight:bold; font-size:16px;}
   .actions{margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;}
-  button.action-btn{padding:6px 12px; border:none; border-radius:6px; cursor:pointer; color:#fff;}
+  button.action-btn{padding:8px 14px; border:none; border-radius:6px; cursor:pointer; color:#fff; font-size:14px;}
   button.csv{background:#17a2b8;}
   button.excel{background:#28a745;}
   button.pdf{background:#ffc107; color:#000;}
   button.reset{background:#dc3545;}
-  button.xml-corrected{background:#6c757d;}
-  .invoice-info {
-    margin-top: 10px;
-    padding: 10px;
-    background-color: #e9ecef;
-    border-radius: 5px;
-    font-size: 0.9em;
-    text-align: left;
-  }
-  .invoice-info p {
-    margin: 3px 0;
-  }
-  .ean-cell-editable {
-    cursor: pointer;
-    text-decoration: underline;
-    color: var(--primary);
-  }
-  .ean-cell-editable:hover {
-    background-color: #e6f7ff;
-  }
-  .status-message {
-    margin-top: 10px;
-    padding: 10px;
-    border-radius: 5px;
-    font-weight: bold;
-    text-align: center;
-    display: none;
-  }
-  .status-success {
-    background-color: #d4edda;
-    color: #155724;
-  }
-  .status-error {
-    background-color: #f8d7da;
-    color: #721c24;
-  }
-  .instructions {
-    background-color: #fff3cd;
-    border: 1px solid #ffeaa7;
-    border-radius: 5px;
-    padding: 10px;
-    margin: 10px 0;
-    font-size: 0.9em;
-  }
-  #xmlOutput {
-    margin-top: 15px;
-    padding: 15px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    display: none;
-    border: 2px solid #28a745;
-  }
-  #xmlTextarea {
-    width: 100%;
-    height: 300px;
-    font-family: monospace;
-    font-size: 11px;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    resize: vertical;
-  }
-  .download-section {
-    margin-top: 15px;
-    padding: 15px;
-    background: #e8f5e8;
-    border-radius: 8px;
-    border: 2px dashed #28a745;
-  }
-  .copy-button {
-    background: #6c757d;
-    color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 4px;
-    cursor: pointer;
-    margin-right: 10px;
-    margin-top: 10px;
-  }
-  .manual-instructions {
-    background: #fff3cd;
-    padding: 10px;
-    border-radius: 5px;
-    margin-top: 10px;
-    font-size: 0.9em;
-  }
-  .sandbox-warning {
-    background: #f8d7da;
-    border: 2px solid #dc3545;
-    color: #721c24;
-    padding: 12px;
-    border-radius: 8px;
-    margin-top: 10px;
-    font-weight: bold;
-    display: none;
-  }
-  .version-badge {
-    position: absolute;
-    top: 12px;
-    right: 16px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: bold;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    user-select: all;
-  }
+  button.xml-corrected{background:#343a40;}
+  .invoice-info{margin-top:10px; padding:10px; background:#e9ecef; border-radius:5px; font-size:0.9em; display:flex; flex-wrap:wrap; gap:6px 24px;}
+  .invoice-info p{margin:0;}
+  .resumo{margin-top:10px; display:flex; flex-wrap:wrap; gap:10px;}
+  .resumo div{flex:1 1 180px; background:#f8f9fa; border:1px solid #dee2e6; border-radius:6px; padding:8px 12px; font-size:0.9em;}
+  .resumo strong{display:block; font-size:1.4em; margin-top:2px;}
+  .ean-cell-editable{cursor:pointer; text-decoration:underline dotted; color:var(--primary);}
+  .ean-cell-editable:hover{background-color:#e6f7ff;}
+  .ean-alterado{background:#fff3cd !important; font-weight:bold;}
+  .ean-invalido{color:var(--red);}
+  .status-message{margin-top:10px; padding:10px; border-radius:5px; font-weight:bold; text-align:center; display:none;}
+  .status-success{background:#d4edda; color:#155724;}
+  .status-error{background:#f8d7da; color:#721c24;}
+  .instructions{background:#fff3cd; border:1px solid #ffeaa7; border-radius:5px; padding:10px; margin:10px 0; font-size:0.9em;}
+  .instructions small{color:#856404;}
+  .version-badge{position:absolute; top:12px; right:16px; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:#fff; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:bold; cursor:pointer;}
+  @media (max-width:700px){ h1{padding:30px 0 0; font-size:1.4em;} body{padding:8px;} }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>Conferência de Mercadorias Profissional</h1>
-
-  <div class="version-badge" id="versionBadge" title="Clique para copiar">v2026.12.12 - 14:30</div>
+  <div class="version-badge" id="versionBadge" title="Clique para copiar"></div>
 
   <div class="instructions">
-    <strong>⚠️ INSTRUÇÕES:</strong><br>
-    1. Carregue seu XML original<br>
-    2. Corrija os EANs clicando nas células da coluna EAN<br>
-    3. Clique em "Gerar XML Corrigido" - o diálogo de salvar será aberto automaticamente
+    <strong>Como usar:</strong>
+    1. Carregue o XML da NF-e &nbsp;·&nbsp;
+    2. Escaneie os produtos (o campo azul já fica pronto para o leitor) &nbsp;·&nbsp;
+    3. Para corrigir um EAN, clique na célula da coluna EAN &nbsp;·&nbsp;
+    4. Clique em <strong>Baixar XML corrigido</strong><br>
+    <small>A conferência fica salva neste navegador: se a página fechar, ela continua de onde parou.
+    O XML corrigido não vale como documento fiscal (a assinatura digital deixa de bater); use-o só para importar no seu sistema.</small>
   </div>
 
   <div class="top">
     <input type="file" id="xmlInput" accept=".xml">
-    <input type="text" id="codigoInput" placeholder="Escaneie ou digite o código de barras e pressione Enter">
+    <input type="text" id="codigoInput" placeholder="Escaneie ou digite o código de barras e pressione Enter" autocomplete="off">
   </div>
   <div class="actions">
-    <button class="action-btn csv" onclick="exportCSV()">Exportar CSV (Histórico)</button>
-    <button class="action-btn excel" onclick="exportExcel()">Exportar Excel (Histórico)</button>
-    <button class="action-btn pdf" onclick="exportPDF()">Exportar PDF (Histórico)</button>
-    <button class="action-btn xml-corrected" onclick="generateCorrectedXML()">Gerar XML Corrigido</button>
-    <button class="action-btn reset" onclick="resetar()">Reiniciar Conferência</button>
+    <button class="action-btn xml-corrected" onclick="baixarXmlCorrigido()">⬇️ Baixar XML corrigido</button>
+    <button class="action-btn csv" onclick="exportCSV()">Exportar CSV</button>
+    <button class="action-btn excel" onclick="exportExcel()">Exportar Excel</button>
+    <button class="action-btn pdf" onclick="exportPDF()">Exportar PDF</button>
+    <button class="action-btn reset" onclick="resetar()">Reiniciar conferência</button>
   </div>
 
   <div id="statusMessage" class="status-message"></div>
 
   <div class="invoice-info">
-    <p>Fornecedor: <span id="nfFornecedor">N/A</span></p>
-    <p>Número da NF: <span id="nfNumero">N/A</span></p>
-    <p>Data de Emissão: <span id="nfDataEmissao">N/A</span></p>
+    <p>Fornecedor: <strong id="nfFornecedor">N/A</strong></p>
+    <p>NF: <strong id="nfNumero">N/A</strong></p>
+    <p>Emissão: <strong id="nfDataEmissao">N/A</strong></p>
+    <p>Conferência: <strong id="dataHoje"></strong></p>
   </div>
 
-  <div class="section-title">Data da conferência: <span id="dataHoje"></span></div>
+  <div class="resumo">
+    <div>Itens OK<strong id="resItens">0 / 0</strong></div>
+    <div>Unidades conferidas<strong id="resUnidades">0 / 0</strong></div>
+    <div>Itens com divergência<strong id="resDiverg">0</strong></div>
+    <div>EANs alterados<strong id="resEans">0</strong></div>
+  </div>
 
+  <div class="table-wrap">
   <table id="tabelaResumo">
     <thead>
-      <tr>
-        <th>Código</th>
-        <th>EAN</th>
-        <th>Descrição</th>
-        <th>Qtd NF</th>
-        <th>Qtd Conf.</th>
-        <th>Status</th>
-        <th>Ajuste</th>
-      </tr>
+      <tr><th>Código</th><th>EAN</th><th>Descrição</th><th>Qtd NF</th><th>Qtd Conf.</th><th>Status</th><th>Ajuste</th></tr>
     </thead>
     <tbody></tbody>
   </table>
+  </div>
 
   <div class="section-title">Histórico de Conferência (unitário)</div>
+  <div class="table-wrap">
   <table id="tabelaHistorico">
     <thead>
-      <tr>
-        <th>Código</th>
-        <th>EAN</th>
-        <th>Descrição</th>
-        <th>Data/Hora</th>
-      </tr>
+      <tr><th>Código</th><th>EAN</th><th>Descrição</th><th>Data/Hora</th></tr>
     </thead>
     <tbody></tbody>
   </table>
-
-  <div id="xmlOutput">
-    <h3>✅ XML Corrigido Gerado com Sucesso!</h3>
-    <p style="color: #155724; font-weight: bold;" id="xmlStatusText">XML pronto para download</p>
-
-    <div class="sandbox-warning" id="sandboxWarning">
-      ⚠️ DETECTADO AMBIENTE DE PRÉ-VISUALIZAÇÃO<br>
-      Os downloads automáticos podem não funcionar aqui.<br>
-      Use o <strong>Método 5 (Salvar Manual)</strong> abaixo - é 100% garantido!
-    </div>
-
-    <div class="download-section">
-      <h4>📥 5 Opções para Salvar o XML Corrigido:</h4>
-
-      <div style="margin-bottom: 15px;">
-        <strong>Método 1:</strong> Diálogo "Salvar Como" nativo (Chrome/Edge)
-        <br>
-        <button class="action-btn xml-corrected" onclick="downloadMethod1()" style="margin-top: 5px;">📁 Salvar Como...</button>
-      </div>
-
-      <div style="margin-bottom: 15px;">
-        <strong>Método 2:</strong> Download direto (vai para pasta Downloads)
-        <br>
-        <button class="action-btn xml-corrected" onclick="downloadMethod2()" style="margin-top: 5px;">⬇️ Download Direto</button>
-      </div>
-
-      <div style="margin-bottom: 15px;">
-        <strong>Método 3:</strong> Abrir em nova aba (use Ctrl+S para salvar)
-        <br>
-        <button class="action-btn xml-corrected" onclick="downloadMethod3()" style="margin-top: 5px;">🆕 Nova Aba</button>
-      </div>
-
-      <div style="margin-bottom: 15px;">
-        <strong>Método 4:</strong> Copiar XML para área de transferência
-        <br>
-        <button class="copy-button" onclick="copyToClipboard()">📋 Copiar XML</button>
-      </div>
-
-      <div style="margin-bottom: 15px; background: #fff3cd; padding: 10px; border-radius: 5px;">
-        <strong>🎯 Método 5 (GARANTIDO - Funciona em qualquer lugar):</strong><br>
-        1. Clique dentro da caixa de texto abaixo<br>
-        2. Pressione <strong>Ctrl+A</strong> (selecionar tudo)<br>
-        3. Pressione <strong>Ctrl+C</strong> (copiar)<br>
-        4. Abra o <strong>Bloco de Notas</strong><br>
-        5. Pressione <strong>Ctrl+V</strong> (colar)<br>
-        6. Salve como <code id="suggestedFilename">NF_Corrigida.xml</code><br>
-        <strong>⚠️ IMPORTANTE:</strong> No Bloco de Notas, ao salvar, mude "Tipo" para <strong>"Todos os arquivos"</strong> e digite o nome completo com <strong>.xml</strong> no final!
-      </div>
-    </div>
-
-    <h4 style="margin-top: 15px;">📄 Conteúdo do XML Corrigido:</h4>
-    <textarea id="xmlTextarea" readonly></textarea>
-    <div style="margin-top: 10px;">
-      <button class="action-btn reset" onclick="closeXmlOutput()">Fechar</button>
-    </div>
   </div>
 </div>
 
@@ -267,609 +120,485 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 
 <script>
+const VERSION = 'v2026.12.11 - 21:16';
+const STORAGE_KEY = 'conferenciaMercadorias_v2';
+const SEM_GTIN = 'SEM GTIN';
+
+// produtos: { codigo, descricao, ean, eanOriginal, quantidade, conf }
+// ean / eanOriginal: '' quando o produto não tem código de barras
 let produtos = [];
-let conferencias = [];
-let historico = [];
-let originalXmlDoc = null;
-let correctedXmlString = '';
+let historico = []; // { idx, codigo, ean, descricao, dataHora }
+let xmlTexto = '';
+let nfInfo = { fornecedor: 'N/A', numeroNF: 'N/A', dataEmissaoNF: 'N/A' };
 
-let nfInfo = {
-  fornecedor: 'N/A',
-  numeroNF: 'N/A',
-  dataEmissaoNF: 'N/A'
-};
-
-const VERSION_DATE = new Date(2026, 11, 12, 14, 30);
-
-function formatarVersao(data) {
-  const ano = data.getFullYear();
-  const mes = String(data.getMonth() + 1).padStart(2, '0');
-  const dia = String(data.getDate()).padStart(2, '0');
-  const hora = String(data.getHours()).padStart(2, '0');
-  const minuto = String(data.getMinutes()).padStart(2, '0');
-  return `v${ano}.${mes}.${dia} - ${hora}:${minuto}`;
+// ---------- utilidades ----------
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
 
-function detectarSandbox() {
+function normalizarEan(v) {
+  v = (v || '').trim();
+  if (!v || v.toUpperCase() === SEM_GTIN || /^0+$/.test(v)) return '';
+  return v;
+}
+
+// GTIN-8/12/13/14 com dígito verificador
+function gtinValido(code) {
+  if (!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(code)) return false;
+  const d = code.split('').map(Number);
+  const check = d.pop();
+  const soma = d.reverse().reduce((acc, n, i) => acc + n * (i % 2 === 0 ? 3 : 1), 0);
+  return (10 - (soma % 10)) % 10 === check;
+}
+
+function statusDe(p) {
+  if (p.conf === 0) return { txt: 'Não conferido', cls: 'pendente', icon: '⏳' };
+  if (p.conf === p.quantidade) return { txt: 'OK', cls: 'ok', icon: '✔️' };
+  if (p.conf > p.quantidade) return { txt: 'A mais', cls: 'amais', icon: '⚠️' };
+  return { txt: 'Faltando', cls: 'faltando', icon: '❌' };
+}
+
+let audioCtx = null;
+function bip(ok) {
   try {
-    // Verifica se está em ambiente sandboxed (pré-visualização)
-    const isSandboxed = window.self !== window.top ||
-                       !window.location.protocol.startsWith('http') ||
-                       window.location.hostname === '' ||
-                       window.location.hostname === 'null';
-    return isSandboxed;
-  } catch (e) {
-    return true; // Se der erro, assume sandbox
-  }
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = ok ? 1200 : 300;
+    g.gain.value = 0.15;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + (ok ? 0.08 : 0.35));
+  } catch (e) { /* sem áudio */ }
 }
 
-function aplicarVersao() {
-  const versao = formatarVersao(VERSION_DATE);
-  const badge = document.getElementById('versionBadge');
-  if (badge) {
-    badge.textContent = versao;
-    badge.title = `Versão: ${versao}\nClique para copiar`;
-  }
-}
-
-function copiarVersao() {
-  const versao = formatarVersao(VERSION_DATE);
-  navigator.clipboard.writeText(versao).then(() => {
-    showStatus(`Versão copiada: ${versao}`, true);
-  }).catch(() => {
-    const textarea = document.createElement('textarea');
-    textarea.value = versao;
-    document.body.appendChild(textarea);
-    textarea.select();
-    document.execCommand('copy');
-    document.body.removeChild(textarea);
-    showStatus(`Versão copiada: ${versao}`, true);
-  });
-}
-
+let statusTimer = null;
 function showStatus(message, isSuccess = true) {
-  const statusDiv = document.getElementById('statusMessage');
-  statusDiv.textContent = message;
-  statusDiv.className = `status-message ${isSuccess ? 'status-success' : 'status-error'}`;
-  statusDiv.style.display = 'block';
-  setTimeout(() => {
-    statusDiv.style.display = 'none';
-  }, 5000);
+  const el = document.getElementById('statusMessage');
+  el.textContent = message;
+  el.className = `status-message ${isSuccess ? 'status-success' : 'status-error'}`;
+  el.style.display = 'block';
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { el.style.display = 'none'; }, isSuccess ? 4000 : 7000);
 }
 
-document.getElementById('dataHoje').textContent = new Date().toLocaleDateString('pt-BR');
+function focarLeitor() { document.getElementById('codigoInput').focus(); }
 
 function formatarDataNF(dataStr) {
   if (!dataStr) return 'N/A';
-  const dateParts = dataStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (dateParts) {
-    return `${dateParts[3]}/${dateParts[2]}/${dateParts[1]}`;
-  }
-  return dataStr;
+  const m = dataStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : dataStr;
 }
 
-function atualizarNfInfoUI() {
-  document.getElementById('nfFornecedor').textContent = nfInfo.fornecedor;
-  document.getElementById('nfNumero').textContent = nfInfo.numeroNF;
-  document.getElementById('nfDataEmissao').textContent = nfInfo.dataEmissaoNF;
+function numeroNFLimpo() {
+  return nfInfo.numeroNF !== 'N/A' ? nfInfo.numeroNF.replace(/\D/g, '') : 'Conferencia';
 }
 
+// ---------- persistência ----------
+function salvar() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ xmlTexto, produtos, historico, nfInfo }));
+  } catch (e) { console.warn('Não foi possível salvar no navegador:', e); }
+}
+
+function restaurar() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!s || !s.produtos || !s.produtos.length) return;
+    ({ xmlTexto, produtos, historico, nfInfo } = s);
+    showStatus(`Conferência da NF ${nfInfo.numeroNF} restaurada.`, true);
+  } catch (e) { limparSalvo(); }
+}
+
+function limparSalvo() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* armazenamento indisponível */ }
+}
+
+// ---------- tela ----------
 function atualizarTabelas(highlight = null, remove = false) {
-  const tbodyResumo = document.querySelector('#tabelaResumo tbody');
-  tbodyResumo.innerHTML = '';
+  const tbody = document.querySelector('#tabelaResumo tbody');
+  tbody.innerHTML = '';
+  let itensOk = 0, totNF = 0, totConf = 0, diverg = 0, eansAlt = 0;
+
   produtos.forEach((p, i) => {
-    const qtdConf = conferencias[i] || 0;
-    let status = '';
-    if (qtdConf === p.quantidade) {
-      status = '<span class="ok">✔️ OK</span>';
-    } else if (qtdConf > p.quantidade) {
-      status = '<span class="amais">⚠️ A mais</span>';
-    } else {
-      status = '<span class="faltando">❌ Faltando</span>';
-    }
+    const st = statusDe(p);
+    if (st.cls === 'ok') itensOk++;
+    if (st.cls === 'amais' || st.cls === 'faltando') diverg++;
+    totNF += p.quantidade; totConf += p.conf;
+    const alterado = p.ean !== p.eanOriginal;
+    if (alterado) eansAlt++;
+    const eanInvalido = p.ean && !gtinValido(p.ean);
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td>${p.codigo}</td>
-      <td class="ean-cell-editable" data-index="${i}">${p.ean || 'SEM EAN'}</td>
-      <td>${p.descricao}</td>
+      <td>${esc(p.codigo)}</td>
+      <td class="ean-cell-editable ${alterado ? 'ean-alterado' : ''} ${eanInvalido ? 'ean-invalido' : ''}" data-index="${i}"
+          title="${alterado ? 'Original: ' + esc(p.eanOriginal || SEM_GTIN) + '. ' : ''}${eanInvalido ? 'Dígito verificador não confere. ' : ''}Clique para editar">${esc(p.ean || SEM_GTIN)}</td>
+      <td class="desc">${esc(p.descricao)}</td>
       <td>${p.quantidade}</td>
-      <td>${qtdConf}</td>
-      <td>${status}</td>
+      <td>${p.conf}</td>
+      <td><span class="${st.cls}">${st.icon} ${st.txt}</span></td>
       <td>
-        <button class="btn-sub" onclick="removerUnidade(${i})">➖</button>
-        <button class="btn-add" onclick="adicionarUnidade(${i})">➕</button>
-      </td>
-    `;
+        <button class="btn-sub" onclick="removerUnidade(${i})" title="Remover 1">➖</button>
+        <button class="btn-add" onclick="adicionarUnidade(${i})" title="Adicionar 1">➕</button>
+      </td>`;
     if (highlight === i) {
       tr.style.backgroundColor = remove ? '#f8d7da' : '#d4edda';
-      setTimeout(() => tr.style.backgroundColor = '', 500);
+      setTimeout(() => tr.style.backgroundColor = '', 600);
     }
-    tbodyResumo.appendChild(tr);
+    tbody.appendChild(tr);
   });
 
   const tbodyHist = document.querySelector('#tabelaHistorico tbody');
   tbodyHist.innerHTML = '';
-  historico.forEach((h, idx) => {
+  // mais recente primeiro
+  for (let k = historico.length - 1; k >= 0; k--) {
+    const h = historico[k];
     const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${h.codigo}</td>
-      <td>${h.ean || 'SEM EAN'}</td>
-      <td>${h.descricao}</td>
-      <td>${h.dataHora}</td>
-    `;
-    if (idx === historico.length - 1 && !remove) tr.style.backgroundColor = '#fff3cd';
+    tr.innerHTML = `<td>${esc(h.codigo)}</td><td>${esc(h.ean || SEM_GTIN)}</td><td class="desc">${esc(h.descricao)}</td><td>${esc(h.dataHora)}</td>`;
+    if (k === historico.length - 1 && !remove) tr.style.backgroundColor = '#fff3cd';
     tbodyHist.appendChild(tr);
-  });
+  }
 
-  atualizarNfInfoUI();
+  document.getElementById('nfFornecedor').textContent = nfInfo.fornecedor;
+  document.getElementById('nfNumero').textContent = nfInfo.numeroNF;
+  document.getElementById('nfDataEmissao').textContent = nfInfo.dataEmissaoNF;
+  document.getElementById('resItens').textContent = `${itensOk} / ${produtos.length}`;
+  document.getElementById('resUnidades').textContent = `${totConf} / ${totNF}`;
+  document.getElementById('resDiverg').textContent = diverg;
+  document.getElementById('resEans').textContent = eansAlt;
 }
 
-document.getElementById('xmlInput').addEventListener('change', function(e) {
+// ---------- carregar XML ----------
+function parseXml(texto) {
+  const doc = new DOMParser().parseFromString(texto, 'text/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('Arquivo XML inválido.');
+  return doc;
+}
+
+const primeiro = (el, tag) => el?.getElementsByTagName(tag)[0]?.textContent?.trim() || '';
+
+document.getElementById('xmlInput').addEventListener('change', function (e) {
   const file = e.target.files[0];
   if (!file) return;
+  if (produtos.length && historico.length &&
+      !confirm('Já existe uma conferência em andamento. Carregar outro XML vai descartá-la. Continuar?')) {
+    this.value = '';
+    return;
+  }
   const reader = new FileReader();
-  reader.onload = function(evt) {
+  reader.onload = evt => {
     try {
-      const parser = new DOMParser();
-      originalXmlDoc = parser.parseFromString(evt.target.result, 'text/xml');
+      const doc = parseXml(evt.target.result);
+      const ide = doc.getElementsByTagName('ide')[0];
+      const emit = doc.getElementsByTagName('emit')[0];
+      nfInfo = {
+        fornecedor: primeiro(emit, 'xNome') || 'N/A',
+        numeroNF: primeiro(ide, 'nNF') || 'N/A',
+        dataEmissaoNF: formatarDataNF(primeiro(ide, 'dhEmi') || primeiro(ide, 'dEmi'))
+      };
 
-      const parseError = originalXmlDoc.getElementsByTagName('parsererror');
-      if (parseError.length > 0) {
-        showStatus('Erro ao processar XML. Verifique se o arquivo é válido.', false);
-        return;
-      }
-
-      const ide = originalXmlDoc.getElementsByTagName('ide')[0];
-      if (ide) {
-        const nNF = ide.getElementsByTagName('nNF')[0]?.textContent?.trim() || 'N/A';
-        let dhEmi = ide.getElementsByTagName('dhEmi')[0]?.textContent?.trim() || '';
-        if (!dhEmi) dhEmi = ide.getElementsByTagName('dEmi')[0]?.textContent?.trim() || 'N/A';
-        if (!dhEmi) dhEmi = ide.getElementsByTagName('dhSaiEnt')[0]?.textContent?.trim() || 'N/A';
-
-        nfInfo.numeroNF = nNF;
-        nfInfo.dataEmissaoNF = formatarDataNF(dhEmi);
-      } else {
-        nfInfo.numeroNF = 'N/A';
-        nfInfo.dataEmissaoNF = 'N/A';
-      }
-
-      const emit = originalXmlDoc.getElementsByTagName('emit')[0];
-      if (emit) {
-        nfInfo.fornecedor = emit.getElementsByTagName('xNome')[0]?.textContent?.trim() || 'N/A';
-      } else {
-        nfInfo.fornecedor = 'N/A';
-      }
-
-      const itens = originalXmlDoc.getElementsByTagName('det');
       produtos = [];
-      conferencias = [];
       historico = [];
-
-      for (let i = 0; i < itens.length; i++) {
-        const prod = itens[i].getElementsByTagName('prod')[0];
+      const dets = doc.getElementsByTagName('det');
+      for (let i = 0; i < dets.length; i++) {
+        const prod = dets[i].getElementsByTagName('prod')[0];
         if (!prod) continue;
-        const codigo = prod.getElementsByTagName('cProd')[0]?.textContent?.trim() || '';
-        const descricao = prod.getElementsByTagName('xProd')[0]?.textContent?.trim() || '';
-        let ean = prod.getElementsByTagName('cEAN')[0]?.textContent?.trim() || '';
-        if (!ean || ean === 'SEM GTIN' || ean === '0' || ean === '') ean = prod.getElementsByTagName('cEANTrib')[0]?.textContent?.trim() || '';
-        if (!ean || ean === 'SEM GTIN' || ean === '0' || ean === '') ean = 'N/A';
-
-        const qRaw = prod.getElementsByTagName('qCom')[0]?.textContent || '0';
-        const quantidade = parseFloat(qRaw.replace(',', '.')) || 0;
-        produtos.push({ codigo, descricao, ean, quantidade });
-        conferencias.push(0);
+        const ean = normalizarEan(primeiro(prod, 'cEAN')) || normalizarEan(primeiro(prod, 'cEANTrib'));
+        produtos.push({
+          codigo: primeiro(prod, 'cProd'),
+          descricao: primeiro(prod, 'xProd'),
+          ean, eanOriginal: ean,
+          quantidade: parseFloat(primeiro(prod, 'qCom').replace(',', '.')) || 0,
+          conf: 0
+        });
       }
+      if (!produtos.length) throw new Error('Nenhum produto encontrado. Este arquivo é uma NF-e?');
+      xmlTexto = evt.target.result;
+      salvar();
       atualizarTabelas();
-      showStatus(`XML carregado com sucesso! ${produtos.length} produto(s) encontrado(s).`, true);
+      showStatus(`XML carregado: ${produtos.length} produto(s).`, true);
+      focarLeitor();
     } catch (error) {
-      console.error('Erro ao carregar XML:', error);
+      console.error(error);
       showStatus('Erro ao carregar XML: ' + error.message, false);
     }
   };
   reader.readAsText(file);
 });
 
-document.getElementById('codigoInput').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    const code = this.value.trim();
-    if (!code) {
-        alert('Por favor, digite ou escaneie um código.');
-        return;
-    }
-    const idx = produtos.findIndex(p => p.ean === code || p.codigo === code);
-    if (idx !== -1) {
-      adicionarUnidade(idx);
-    } else {
-      alert('Código não encontrado na NF. Verifique o código ou carregue a NF correta.');
-    }
-    this.value = '';
+// ---------- leitura de código ----------
+document.getElementById('codigoInput').addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const code = this.value.trim();
+  this.value = '';
+  if (!code) return;
+  if (!produtos.length) { bip(false); showStatus('Carregue o XML da NF primeiro.', false); return; }
+  const idx = produtos.findIndex(p => (p.ean && p.ean === code) || p.codigo === code);
+  if (idx === -1) {
+    bip(false);
+    showStatus(`Código ${code} não está nesta NF. Se for um EAN novo, clique na célula EAN do produto para cadastrá-lo.`, false);
+    return;
   }
+  bip(true);
+  adicionarUnidade(idx);
 });
 
 function adicionarUnidade(idx) {
-  conferencias[idx] = (conferencias[idx] || 0) + 1;
-  historico.push({
-    codigo: produtos[idx].codigo,
-    ean: produtos[idx].ean,
-    descricao: produtos[idx].descricao,
-    dataHora: new Date().toLocaleString('pt-BR')
-  });
+  const p = produtos[idx];
+  p.conf++;
+  historico.push({ idx, codigo: p.codigo, ean: p.ean, descricao: p.descricao, dataHora: new Date().toLocaleString('pt-BR') });
+  if (p.conf === p.quantidade + 1) showStatus(`Atenção: ${p.descricao} passou da quantidade da NF (${p.quantidade}).`, false);
+  salvar();
   atualizarTabelas(idx, false);
+  focarLeitor();
 }
 
 function removerUnidade(idx) {
-  if (conferencias[idx] > 0) {
-    conferencias[idx]--;
-    for (let i = historico.length - 1; i >= 0; i--) {
-      if (historico[i].codigo === produtos[idx].codigo || historico[i].ean === produtos[idx].ean) {
-        historico.splice(i, 1);
-        break;
-      }
-    }
-    atualizarTabelas(idx, true);
+  const p = produtos[idx];
+  if (p.conf <= 0) return;
+  p.conf--;
+  for (let i = historico.length - 1; i >= 0; i--) {
+    if (historico[i].idx === idx) { historico.splice(i, 1); break; }
   }
+  salvar();
+  atualizarTabelas(idx, true);
+  focarLeitor();
 }
 
 function resetar() {
-  if (confirm('Deseja realmente reiniciar a conferência? Todos os dados serão perdidos.')) {
-    produtos = [];
-    conferencias = [];
-    historico = [];
-    nfInfo = { fornecedor: 'N/A', numeroNF: 'N/A', dataEmissaoNF: 'N/A' };
-    originalXmlDoc = null;
-    correctedXmlString = '';
-    document.getElementById('xmlOutput').style.display = 'none';
-    document.getElementById('xmlTextarea').value = '';
+  if (!confirm('Deseja realmente reiniciar a conferência? Todos os dados serão perdidos.')) return;
+  produtos = []; historico = []; xmlTexto = '';
+  nfInfo = { fornecedor: 'N/A', numeroNF: 'N/A', dataEmissaoNF: 'N/A' };
+  limparSalvo();
+  document.getElementById('xmlInput').value = '';
+  atualizarTabelas();
+  showStatus('Conferência reiniciada.', true);
+}
+
+// ---------- edição de EAN ----------
+document.addEventListener('click', ev => {
+  const cell = ev.target.closest('.ean-cell-editable');
+  if (cell && !cell.querySelector('input')) editarEan(cell);
+});
+
+function editarEan(cell) {
+  const idx = parseInt(cell.dataset.index, 10);
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.value = produtos[idx].ean;
+  input.placeholder = 'vazio = SEM GTIN';
+  input.style.cssText = 'width:100%;box-sizing:border-box;text-align:center;padding:4px;';
+  cell.innerHTML = '';
+  cell.appendChild(input);
+  input.focus();
+  let feito = false;
+  const concluir = salvarMudanca => {
+    if (feito) return;
+    feito = true;
+    if (salvarMudanca) {
+      const novo = normalizarEan(input.value);
+      const dono = novo && produtos.findIndex((p, j) => j !== idx && p.ean === novo);
+      if (novo && dono !== -1) {
+        showStatus(`O EAN ${novo} já está no produto ${produtos[dono].codigo}. Nada foi alterado.`, false);
+      } else if (novo !== produtos[idx].ean) {
+        produtos[idx].ean = novo;
+        salvar();
+        if (novo && !gtinValido(novo)) showStatus(`EAN salvo, mas ${novo} não parece um código de barras válido (dígito verificador). Confira.`, false);
+        else showStatus(`EAN de ${produtos[idx].codigo} atualizado para ${novo || SEM_GTIN}.`, true);
+      }
+    }
     atualizarTabelas();
-    showStatus('Conferência reiniciada!', true);
+    focarLeitor();
+  };
+  input.addEventListener('blur', () => concluir(true));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); concluir(true); }
+    if (e.key === 'Escape') { e.preventDefault(); concluir(false); }
+  });
+}
+
+// ---------- XML corrigido ----------
+function gerarXmlCorrigido() {
+  const doc = parseXml(xmlTexto);
+  const dets = doc.getElementsByTagName('det');
+  let alterados = 0;
+
+  for (let i = 0; i < dets.length; i++) {
+    const prod = dets[i].getElementsByTagName('prod')[0];
+    if (!prod) continue;
+    const codigo = primeiro(prod, 'cProd');
+    const p = produtos.find(x => x.codigo === codigo);
+    if (!p || p.ean === p.eanOriginal) continue; // só mexe no que foi editado
+
+    const valor = p.ean || SEM_GTIN; // o leiaute da NF-e exige "SEM GTIN" quando não há código
+    const ns = prod.namespaceURI;
+    let cEAN = prod.getElementsByTagName('cEAN')[0];
+    if (!cEAN) {
+      cEAN = doc.createElementNS(ns, 'cEAN');
+      const cProd = prod.getElementsByTagName('cProd')[0];
+      prod.insertBefore(cEAN, cProd ? cProd.nextSibling : prod.firstChild);
+    }
+    cEAN.textContent = valor;
+
+    let cEANTrib = prod.getElementsByTagName('cEANTrib')[0];
+    if (!cEANTrib) {
+      cEANTrib = doc.createElementNS(ns, 'cEANTrib');
+      const ref = prod.getElementsByTagName('uTrib')[0] || null;
+      prod.insertBefore(cEANTrib, ref);
+    }
+    cEANTrib.textContent = valor;
+    alterados++;
   }
+
+  let xml = new XMLSerializer().serializeToString(doc);
+  if (!xml.startsWith('<?xml')) xml = '<?xml version="1.0" encoding="UTF-8"?>' + xml;
+  return { xml, alterados };
 }
 
-function getProductSummaryForHistoricoItem(historicoItem) {
-  const pIndex = produtos.findIndex(p => p.codigo === historicoItem.codigo || p.ean === historicoItem.ean);
-  if (pIndex !== -1) {
-    const product = produtos[pIndex];
-    const qtdNF = product.quantidade;
-    const qtdConf = conferencias[pIndex] || 0;
-    let status = '';
-    if (qtdConf === qtdNF) status = 'OK';
-    else if (qtdConf > qtdNF) status = 'A mais';
-    else status = 'Faltando';
-    return { qtdNF, qtdConf, status };
+async function baixarXmlCorrigido() {
+  if (!xmlTexto) { showStatus('Carregue o XML da NF primeiro.', false); return; }
+  let resultado;
+  try { resultado = gerarXmlCorrigido(); }
+  catch (e) { showStatus('Erro ao gerar XML: ' + e.message, false); return; }
+
+  if (resultado.alterados === 0 &&
+      !confirm('Nenhum EAN foi alterado. Baixar o XML mesmo assim (igual ao original)?')) return;
+
+  const nome = `NF_Corrigida_EAN_${numeroNFLimpo()}.xml`;
+  const msg = `XML salvo (${resultado.alterados} EAN(s) alterado(s)).`;
+
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: nome,
+        types: [{ description: 'Arquivo XML', accept: { 'application/xml': ['.xml'] } }]
+      });
+      const w = await handle.createWritable();
+      await w.write(resultado.xml);
+      await w.close();
+      showStatus(msg, true);
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return; // usuário cancelou
+      console.warn('Salvar como falhou, usando download:', err);
+    }
   }
-  return { qtdNF: 0, qtdConf: 0, status: 'Produto não encontrado na NF' };
+  baixarArquivo(resultado.xml, nome, 'application/xml;charset=utf-8');
+  showStatus(msg + ' Veja a pasta Downloads.', true);
 }
 
-function getFileNameBase() {
-    const nfNumberClean = nfInfo.numeroNF && nfInfo.numeroNF !== 'N/A' ? nfInfo.numeroNF.replace(/\D/g, '') : 'Conferencia';
-    return `conferencia_historico_NF_${nfNumberClean}`;
+function baixarArquivo(conteudo, nome, tipo) {
+  const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+  const a = document.createElement('a');
+  a.href = url; a.download = nome;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 500);
 }
 
-function getXmlFileName() {
-    const nfNumberClean = nfInfo.numeroNF && nfInfo.numeroNF !== 'N/A' ? nfInfo.numeroNF.replace(/\D/g, '') : 'Conferencia';
-    return `NF_Corrigida_EAN_${nfNumberClean}.xml`;
+// ---------- exportações ----------
+function linhasHistorico() {
+  return historico.map(h => {
+    const p = produtos[h.idx] || { quantidade: 0, conf: 0 };
+    return { codigo: h.codigo, ean: h.ean || SEM_GTIN, descricao: h.descricao, qtdNF: p.quantidade, qtdConf: p.conf, status: statusDe(p).txt, dataHora: h.dataHora };
+  });
+}
+
+function semDados() {
+  if (historico.length) return false;
+  showStatus('Nenhuma unidade conferida para exportar.', false);
+  return true;
 }
 
 function exportCSV() {
-  if (historico.length === 0) {
-    showStatus('Nenhum dado para exportar!', false);
-    return;
-  }
-  let csv = `Fornecedor;${nfInfo.fornecedor}\r\n`;
-  csv += `Numero da NF;${nfInfo.numeroNF}\r\n`;
-  csv += `Data de Emissao;${nfInfo.dataEmissaoNF}\r\n\r\n`;
+  if (semDados()) return;
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  let csv = `Fornecedor;${q(nfInfo.fornecedor)}\r\nNumero da NF;${q(nfInfo.numeroNF)}\r\nData de Emissao;${q(nfInfo.dataEmissaoNF)}\r\n\r\n`;
   csv += 'Código;EAN;Descrição;Qtd NF;Qtd Conf.;Status;Data/Hora\r\n';
-  historico.forEach(h => {
-    const { qtdNF, qtdConf, status } = getProductSummaryForHistoricoItem(h);
-    csv += `${h.codigo};${h.ean || ''};${h.descricao};${qtdNF};${qtdConf};${status};${h.dataHora}\r\n`;
+  linhasHistorico().forEach(r => {
+    csv += [r.codigo, r.ean, r.descricao, r.qtdNF, r.qtdConf, r.status, r.dataHora].map(q).join(';') + '\r\n';
   });
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${getFileNameBase()}.csv`;
-  a.click();
-  showStatus('CSV exportado com sucesso!', true);
+  // BOM para o Excel reconhecer os acentos
+  baixarArquivo('﻿' + csv, `conferencia_NF_${numeroNFLimpo()}.csv`, 'text/csv;charset=utf-8');
+  showStatus('CSV exportado.', true);
+}
+
+function larguras(rows) {
+  if (!rows.length) return [];
+  return Object.keys(rows[0]).map(k => ({ wch: Math.max(k.length, ...rows.map(r => String(r[k] ?? '').length)) + 2 }));
 }
 
 function exportExcel() {
-  if (historico.length === 0) {
-    showStatus('Nenhum dado para exportar!', false);
-    return;
-  }
+  if (semDados()) return;
   const wb = XLSX.utils.book_new();
-  const nfData = [
-    ['Fornecedor', nfInfo.fornecedor],
-    ['Número da NF', nfInfo.numeroNF],
-    ['Data de Emissão', nfInfo.dataEmissaoNF]
-  ];
-  const wsNF = XLSX.utils.aoa_to_sheet(nfData);
-  XLSX.utils.book_append_sheet(wb, wsNF, 'Info NF');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+    ['Fornecedor', nfInfo.fornecedor], ['Número da NF', nfInfo.numeroNF], ['Data de Emissão', nfInfo.dataEmissaoNF],
+    ['Data da Conferência', new Date().toLocaleDateString('pt-BR')]
+  ]), 'Info NF');
 
-  const historicoData = historico.map(h => {
-    const { qtdNF, qtdConf, status } = getProductSummaryForHistoricoItem(h);
-    return {
-      Código: h.codigo,
-      EAN: h.ean || '',
-      Descrição: h.descricao,
-      'Qtd NF': qtdNF,
-      'Qtd Conf.': qtdConf,
-      Status: status,
-      'Data/Hora': h.dataHora
-    };
-  });
+  const resumo = produtos.map(p => ({
+    'Código': p.codigo, 'EAN': p.ean || SEM_GTIN, 'EAN original': p.eanOriginal || SEM_GTIN,
+    'Descrição': p.descricao, 'Qtd NF': p.quantidade, 'Qtd Conf.': p.conf, 'Diferença': p.conf - p.quantidade, 'Status': statusDe(p).txt
+  }));
+  const wsRes = XLSX.utils.json_to_sheet(resumo);
+  wsRes['!cols'] = larguras(resumo);
+  XLSX.utils.book_append_sheet(wb, wsRes, 'Resumo');
 
-  const wsHistorico = XLSX.utils.json_to_sheet(historicoData);
-  const wscolsHistorico = [];
-  if (historicoData.length > 0) {
-    Object.keys(historicoData[0]).forEach(colKey => {
-      let maxLen = colKey.length;
-      historicoData.forEach(row => {
-        if (row[colKey] !== null && row[colKey] !== undefined) {
-          maxLen = Math.max(maxLen, String(row[colKey]).length);
-        }
-      });
-      wscolsHistorico.push({ wch: maxLen + 2 });
-    });
-    wsHistorico['!cols'] = wscolsHistorico;
-  }
+  const hist = linhasHistorico().map(r => ({
+    'Código': r.codigo, 'EAN': r.ean, 'Descrição': r.descricao, 'Qtd NF': r.qtdNF, 'Qtd Conf.': r.qtdConf, 'Status': r.status, 'Data/Hora': r.dataHora
+  }));
+  const wsHist = XLSX.utils.json_to_sheet(hist);
+  wsHist['!cols'] = larguras(hist);
+  XLSX.utils.book_append_sheet(wb, wsHist, 'Historico');
 
-  XLSX.utils.book_append_sheet(wb, wsHistorico, 'Historico de Conferencia');
-  XLSX.writeFile(wb, `${getFileNameBase()}.xlsx`);
-  showStatus('Excel exportado com sucesso!', true);
+  XLSX.writeFile(wb, `conferencia_NF_${numeroNFLimpo()}.xlsx`);
+  showStatus('Excel exportado.', true);
 }
 
 function exportPDF() {
-  if (historico.length === 0) {
-    showStatus('Nenhum dado para exportar!', false);
-    return;
-  }
+  if (semDados()) return;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
-  const totalConferredUnits = historico.length;
-  const conferenceDate = new Date().toLocaleDateString('pt-BR');
-  const body = historico.map(h => {
-    const { qtdNF, qtdConf, status } = getProductSummaryForHistoricoItem(h);
-    return [h.codigo, h.ean || 'SEM EAN', h.descricao, qtdNF, qtdConf, status, h.dataHora];
-  });
-
-  const drawHeader = function(data) {
-    doc.setFontSize(12);
-    doc.text(`Relatório de Conferência de Mercadorias`, data.settings.margin.left, 10);
-    doc.setFontSize(10);
-    doc.text(`Data da Conferência: ${conferenceDate}`, data.settings.margin.left, 16);
-    doc.text(`Fornecedor: ${nfInfo.fornecedor}`, data.settings.margin.left, 22);
-    doc.text(`Número da NF: ${nfInfo.numeroNF}`, doc.internal.pageSize.width / 2, 22, { align: 'center' });
-    doc.text(`Data de Emissão da NF: ${nfInfo.dataEmissaoNF}`, doc.internal.pageSize.width - data.settings.margin.right, 22, { align: 'right' });
-  };
-
-  const drawFooter = function(data) {
-    let pageNumberStr = `Página ${data.pageNumber} de ${doc.internal.getNumberOfPages()}`;
-    doc.setFontSize(8);
-    doc.text(pageNumberStr, doc.internal.pageSize.width / 2, doc.internal.pageSize.height - 10, { align: 'center' });
-    doc.text(`Total de unidades conferidas: ${totalConferredUnits}`, data.settings.margin.left, doc.internal.pageSize.height - 10);
-  };
+  const dataConf = new Date().toLocaleDateString('pt-BR');
+  const body = linhasHistorico().map(r => [r.codigo, r.ean, r.descricao, r.qtdNF, r.qtdConf, r.status, r.dataHora]);
 
   doc.autoTable({
     startY: 30,
     head: [['Código', 'EAN', 'Descrição', 'Qtd NF', 'Qtd Conf.', 'Status', 'Data/Hora']],
-    body: body,
+    body,
     styles: { fontSize: 7, cellPadding: 1, overflow: 'linebreak', halign: 'center' },
     headStyles: { fillColor: [0, 123, 255], textColor: 255, fontStyle: 'bold', halign: 'center' },
     columnStyles: { 2: { cellWidth: 50, halign: 'left' } },
     theme: 'grid',
     margin: { top: 30, right: 10, left: 10, bottom: 20 },
-    didDrawPage: function (data) { drawHeader(data); drawFooter(data); }
+    didDrawPage: data => {
+      const W = doc.internal.pageSize.width, H = doc.internal.pageSize.height, m = data.settings.margin;
+      doc.setFontSize(12);
+      doc.text('Relatório de Conferência de Mercadorias', m.left, 10);
+      doc.setFontSize(10);
+      doc.text(`Data da Conferência: ${dataConf}`, m.left, 16);
+      doc.text(`Fornecedor: ${nfInfo.fornecedor}`, m.left, 22);
+      doc.text(`NF: ${nfInfo.numeroNF}`, W / 2, 16, { align: 'center' });
+      doc.text(`Emissão: ${nfInfo.dataEmissaoNF}`, W - m.right, 16, { align: 'right' });
+      doc.setFontSize(8);
+      doc.text(`Página ${data.pageNumber}`, W / 2, H - 10, { align: 'center' });
+      doc.text(`Total de unidades conferidas: ${historico.length}`, m.left, H - 10);
+    }
   });
 
-  doc.save(`${getFileNameBase()}.pdf`);
-  showStatus('PDF exportado com sucesso!', true);
+  doc.save(`conferencia_NF_${numeroNFLimpo()}.pdf`);
+  showStatus('PDF exportado.', true);
 }
 
-async function generateCorrectedXML() {
-    console.log('=== INICIANDO GERAÇÃO DE XML CORRIGIDO ===');
-
-    if (!originalXmlDoc) {
-        alert('⚠️ Carregue o XML original primeiro!\n\n1. Clique em "Escolher Arquivo"\n2. Selecione seu arquivo XML\n3. Depois clique em "Gerar XML Corrigido"');
-        return;
-    }
-
-    if (!produtos || produtos.length === 0) {
-        alert('⚠️ Nenhum produto encontrado no XML carregado.');
-        return;
-    }
-
-    try {
-        const newXmlDoc = originalXmlDoc.cloneNode(true);
-        const dets = newXmlDoc.getElementsByTagName('det');
-
-        let updatedCount = 0;
-        let notFoundCount = 0;
-
-        produtos.forEach(productToUpdate => {
-            let found = false;
-            for (let i = 0; i < dets.length; i++) {
-                const det = dets[i];
-                const prod = det.getElementsByTagName('prod')[0];
-                if (prod) {
-                    const cProdElement = prod.getElementsByTagName('cProd')[0];
-                    if (cProdElement && cProdElement.textContent && cProdElement.textContent.trim() === productToUpdate.codigo) {
-                        const eanValue = (productToUpdate.ean === 'N/A' || productToUpdate.ean === 'SEM EAN' || productToUpdate.ean === 'SEM GTIN') ? '' : productToUpdate.ean;
-
-                        let cEANElement = prod.getElementsByTagName('cEAN')[0];
-                        if (!cEANElement) {
-                            cEANElement = newXmlDoc.createElement('cEAN');
-                            prod.insertBefore(cEANElement, prod.firstChild);
-                        }
-                        cEANElement.textContent = eanValue;
-
-                        let cEANTribElement = prod.getElementsByTagName('cEANTrib')[0];
-                        if (!cEANTribElement) {
-                            cEANTribElement = newXmlDoc.createElement('cEANTrib');
-                            prod.appendChild(cEANTribElement);
-                        }
-                        cEANTribElement.textContent = eanValue;
-
-                        found = true;
-                        updatedCount++;
-                        break;
-                    }
-                }
-            }
-            if (!found) notFoundCount++;
-        });
-
-        const serializer = new XMLSerializer();
-        correctedXmlString = serializer.serializeToString(newXmlDoc);
-
-        const xmlOutput = document.getElementById('xmlOutput');
-        const xmlTextarea = document.getElementById('xmlTextarea');
-        const xmlStatusText = document.getElementById('xmlStatusText');
-        const sandboxWarning = document.getElementById('sandboxWarning');
-        const suggestedFilename = document.getElementById('suggestedFilename');
-
-        xmlTextarea.value = correctedXmlString;
-        xmlStatusText.textContent = `${updatedCount} produto(s) atualizado(s). ${notFoundCount > 0 ? notFoundCount + ' não encontrado(s).' : ''}`;
-        suggestedFilename.textContent = getXmlFileName();
-        xmlOutput.style.display = 'block';
-
-        // Detecta sandbox e mostra aviso
-        if (detectarSandbox()) {
-            sandboxWarning.style.display = 'block';
-        } else {
-            sandboxWarning.style.display = 'none';
-            // Tenta abrir diálogo de salvar automaticamente
-            try {
-                const fileHandle = await window.showSaveFilePicker({
-                    suggestedName: getXmlFileName(),
-                    types: [{ description: 'Arquivo XML', accept: { 'application/xml': ['.xml'] } }]
-                });
-                const writable = await fileHandle.createWritable();
-                await writable.write(correctedXmlString);
-                await writable.close();
-                showStatus(`✅ XML salvo em: ${fileHandle.name}`, true);
-            } catch (err) {
-                if (err.name !== 'AbortError') {
-                    console.warn('Save dialog falhou:', err);
-                }
-            }
-        }
-
-        xmlOutput.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-    } catch (error) {
-        console.error('Erro ao gerar XML:', error);
-        alert('❌ Erro: ' + error.message);
-    }
-}
-
-function downloadMethod1() {
-    if (!correctedXmlString) { alert('Gere o XML primeiro.'); return; }
-    try {
-        if (window.showSaveFilePicker) {
-            window.showSaveFilePicker({
-                suggestedName: getXmlFileName(),
-                types: [{ description: 'Arquivo XML', accept: { 'application/xml': ['.xml'] } }]
-            }).then(handle => handle.createWritable()).then(w => {
-                w.write(correctedXmlString); w.close();
-                showStatus('✅ XML salvo!', true);
-            }).catch(e => { if (e.name !== 'AbortError') downloadMethod2(); });
-        } else {
-            downloadMethod2();
-        }
-    } catch (e) { downloadMethod2(); }
-}
-
-function downloadMethod2() {
-    if (!correctedXmlString) { alert('Gere o XML primeiro.'); return; }
-    try {
-        const blob = new Blob([correctedXmlString], { type: 'application/xml;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = getXmlFileName();
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
-        showStatus('✅ Download iniciado! Verifique a pasta Downloads.', true);
-    } catch (e) { alert('Erro: ' + e.message); }
-}
-
-function downloadMethod3() {
-    if (!correctedXmlString) { alert('Gere o XML primeiro.'); return; }
-    try {
-        const encodedXml = encodeURIComponent(correctedXmlString);
-        const dataUri = `data:application/xml;charset=utf-8,${encodedXml}`;
-        const newWindow = window.open(dataUri, '_blank');
-        if (newWindow) {
-            newWindow.document.title = getXmlFileName();
-            showStatus('✅ XML aberto! Pressione Ctrl+S para salvar.', true);
-        } else {
-            alert('Popup bloqueado. Use outro método.');
-        }
-    } catch (e) { alert('Erro: ' + e.message); }
-}
-
-function copyToClipboard() {
-    if (!correctedXmlString) { alert('Gere o XML primeiro.'); return; }
-    try {
-        navigator.clipboard.writeText(correctedXmlString).then(() => {
-            showStatus('✅ XML copiado! Cole no Bloco de Notas e salve como .xml', true);
-        }).catch(() => {
-            const textarea = document.createElement('textarea');
-            textarea.value = correctedXmlString;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            showStatus('✅ XML copiado! Cole no Bloco de Notas e salve como .xml', true);
-        });
-    } catch (e) { alert('Erro: ' + e.message); }
-}
-
-function closeXmlOutput() {
-    document.getElementById('xmlOutput').style.display = 'none';
-}
-
-document.addEventListener('click', function(event) {
-  if (event.target.classList.contains('ean-cell-editable')) {
-    editEANInline(event.target);
-  }
+// ---------- início ----------
+document.getElementById('dataHoje').textContent = new Date().toLocaleDateString('pt-BR');
+const badge = document.getElementById('versionBadge');
+badge.textContent = VERSION;
+badge.addEventListener('click', () => {
+  navigator.clipboard?.writeText(VERSION).then(() => showStatus(`Versão copiada: ${VERSION}`, true)).catch(() => {});
 });
-
-function editEANInline(cellElement) {
-  if (cellElement.querySelector('input')) return;
-  const idx = parseInt(cellElement.dataset.index, 10);
-  const currentEAN = produtos[idx].ean === 'N/A' || produtos[idx].ean === 'SEM EAN' ? '' : produtos[idx].ean;
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.value = currentEAN;
-  input.style.width = '100%';
-  input.style.boxSizing = 'border-box';
-  input.style.border = 'none';
-  input.style.textAlign = 'center';
-  cellElement.innerHTML = '';
-  cellElement.appendChild(input);
-  input.focus();
-  const saveChanges = () => {
-    const newEAN = input.value.trim();
-    let finalEAN = newEAN === '' ? 'N/A' : newEAN;
-    produtos[idx].ean = finalEAN;
-    cellElement.innerHTML = finalEAN;
-    cellElement.classList.remove('editing');
-    showStatus(`EAN atualizado para: ${finalEAN}`, true);
-  };
-  input.addEventListener('blur', saveChanges);
-  input.addEventListener('keydown', function(e) { if (e.key === 'Enter') input.blur(); });
-}
-
-window.onload = function() {
-  atualizarNfInfoUI();
-  aplicarVersao();
-  const badge = document.getElementById('versionBadge');
-  if (badge) badge.addEventListener('click', copiarVersao);
-};
+restaurar();
+atualizarTabelas();
+focarLeitor();
 </script>
 </body>
 </html>
