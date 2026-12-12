@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conferência de Mercadorias Profissional</title>
+<style>
+  :root{--bg:#f4f6f9;--card:#fff;--primary:#007bff;--green:#28a745;--red:#dc3545;--orange:#ff9800;--yellow:#fff3cd;}
+  *{box-sizing:border-box;}
+  body{font-family:Arial, sans-serif; background:var(--bg); padding:20px;}
+  .container{max-width:1200px; margin:auto; background:var(--card); padding:20px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.1); position: relative;}
+  h1{margin:0 0 16px; text-align:center;}
+  .top{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;}
+  .top > *{flex:1; padding:0;}
+  input[type=file], input[type=text]{padding:10px; width:100%; font-size:14px; border-radius:6px; border:1px solid #ccc;}
+  table{width:100%; border-collapse:collapse; margin-top:16px; transition: all 0.2s;}
+  th, td{border:1px solid #ddd; padding:8px; text-align:center; transition: background 0.3s;}
+  th{background:var(--primary); color:#fff;}
+  tr:nth-child(even){background:#f9f9f9;}
+  .btn-add{background:var(--green); color:#fff; border:none; padding:4px 8px; cursor:pointer; border-radius:4px;}
+  .btn-sub{background:var(--red); color:#fff; border:none; padding:4px 8px; cursor:pointer; border-radius:4px;}
+  .ok{color:green; font-weight:700;}
+  .faltando{color:var(--red); font-weight:700;}
+  .amais{color:var(--orange); font-weight:700;}
+  .section-title{margin-top:20px; font-weight:bold; font-size:16px;}
+  .actions{margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;}
+  button.action-btn{padding:6px 12px; border:none; border-radius:6px; cursor:pointer; color:#fff;}
+  button.csv{background:#17a2b8;}
+  button.excel{background:#28a745;}
+  button.pdf{background:#ffc107; color:#000;}
+  button.reset{background:#dc3545;}
+  button.xml-corrected{background:#6c757d;}
+  .invoice-info {
+    margin-top: 10px;
+    padding: 10px;
+    background-color: #e9ecef;
+    border-radius: 5px;
+    font-size: 0.9em;
+    text-align: left;
+  }
+  .invoice-info p {
+    margin: 3px 0;
+  }
+  .ean-cell-editable {
+    cursor: pointer;
+    text-decoration: underline;
+    color: var(--primary);
+  }
+  .ean-cell-editable:hover {
+    background-color: #e6f7ff;
+  }
+  .status-message {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 5px;
+    font-weight: bold;
+    text-align: center;
+    display: none;
+  }
+  .status-success {
+    background-color: #d4edda;
+    color: #155724;
+  }
+  .status-error {
+    background-color: #f8d7da;
+    color: #721c24;
+  }
+  .instructions {
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 5px;
+    padding: 10px;
+    margin: 10px 0;
+    font-size: 0.9em;
+  }
+  #xmlOutput {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    display: none;
+    border: 2px solid #28a745;
+  }
+  #xmlTextarea {
+    width: 100%;
+    height: 300px;
+    font-family: monospace;
+    font-size: 11px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    resize: vertical;
+  }
+  .download-section {
+    margin-top: 15px;
+    padding: 15px;
+    background: #e8f5e8;
+    border-radius: 8px;
+    border: 2px dashed #28a745;
+  }
+  .copy-button {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 10px;
+    margin-top: 10px;
+  }
+  .manual-instructions {
+    background: #fff3cd;
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 10px;
+    font-size: 0.9em;
+  }
+  .sandbox-warning {
+    background: #f8d7da;
+    border: 2px solid #dc3545;
+    color: #721c24;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-weight: bold;
+    display: none;
+  }
+  .version-badge {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    user-select: all;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Conferência de Mercadorias Profissional</h1>
+
+  <div class="version-badge" id="versionBadge" title="Clique para copiar">v2026.12.12 - 14:30</div>
+
+  <div class="instructions">
+    <strong>⚠️ INSTRUÇÕES:</strong><br>
+    1. Carregue seu XML original<br>
+    2. Corrija os EANs clicando nas células da coluna EAN<br>
+    3. Clique em "Gerar XML Corrigido" - o diálogo de salvar será aberto automaticamente
+  </div>
+
+  <div class="top">
+    <input type="file" id="xmlInput" accept=".xml">
+    <input type="text" id="codigoInput" placeholder="Escaneie ou digite o código de barras e pressione Enter">
+  </div>
+  <div class="actions">
+    <button class="action-btn csv" onclick="exportCSV()">Exportar CSV (Histórico)</button>
+    <button class="action-btn excel" onclick="exportExcel()">Exportar Excel (Histórico)</button>
+    <button class="action-btn pdf" onclick="exportPDF()">Exportar PDF (Histórico)</button>
+    <button class="action-btn xml-corrected" onclick="generateCorrectedXML()">Gerar XML Corrigido</button>
+    <button class="action-btn reset" onclick="resetar()">Reiniciar Conferência</button>
+  </div>
+
+  <div id="statusMessage" class="status-message"></div>
+
+  <div class="invoice-info">
+    <p>Fornecedor: <span id="nfFornecedor">N/A</span></p>
+    <p>Número da NF: <span id="nfNumero">N/A</span></p>
+    <p>Data de Emissão: <span id="nfDataEmissao">N/A</span></p>
+  </div>
+
+  <div class="section-title">Data da conferência: <span id="dataHoje"></span></div>
+
+  <table id="tabelaResumo">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>EAN</th>
+        <th>Descrição</th>
+        <th>Qtd NF</th>
+        <th>Qtd Conf.</th>
+        <th>Status</th>
+        <th>Ajuste</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="section-title">Histórico de Conferência (unitário)</div>
+  <table id="tabelaHistorico">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>EAN</th>
+        <th>Descrição</th>
+        <th>Data/Hora</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div id="xmlOutput">
+    <h3>✅ XML Corrigido Gerado com Sucesso!</h3>
+    <p style="color: #155724; font-weight: bold;" id="xmlStatusText">XML pronto para download</p>
+
+    <div class="sandbox-warning" id="sandboxWarning">
+      ⚠️ DETECTADO AMBIENTE DE PRÉ-VISUALIZAÇÃO<br>
+      Os downloads automáticos podem não funcionar aqui.<br>
+      Use o <strong>Método 5 (Salvar Manual)</strong> abaixo - é 100% garantido!
+    </div>
+
+    <div class="download-section">
+      <h4>📥 5 Opções para Salvar o XML Corrigido:</h4>
+
+      <div style="margin-bottom: 15px;">
+        <strong>Método 1:</strong> Diálogo "Salvar Como" nativo (Chrome/Edge)
+        <br>
+        <button class="action-btn xml-corrected" onclick="downloadMethod1()" style="margin-top: 5px;">📁 Salvar Como...</button>
+      </div>
+
+      <div style="margin-bottom: 15px;">
+        <strong>Método 2:</strong> Download direto (vai para pasta Downloads)
+        <br>
+        <button class="action-btn xml-corrected" onclick="downloadMethod2()" style="margin-top: 5px;">⬇️ Download Direto</button>
+      </div>
+
+      <div style="margin-bottom: 15px;">
+        <strong>Método 3:</strong> Abrir em nova aba (use Ctrl+S para salvar)
+        <br>
+        <button class="action-btn xml-corrected" onclick="downloadMethod3()" style="margin-top: 5px;">🆕 Nova Aba</button>
+      </div>
+
+      <div style="margin-bottom: 15px;">
+        <strong>Método 4:</strong> Copiar XML para área de transferência
+        <br>
+        <button class="copy-button" onclick="copyToClipboard()">📋 Copiar XML</button>
+      </div>
+
+      <div style="margin-bottom: 15px; background: #fff3cd; padding: 10px; border-radius: 5px;">
+        <strong>🎯 Método 5 (GARANTIDO - Funciona em qualquer lugar):</strong><br>
+        1. Clique dentro da caixa de texto abaixo<br>
+        2. Pressione <strong>Ctrl+A</strong> (selecionar tudo)<br>
+        3. Pressione <strong>Ctrl+C</strong> (copiar)<br>
+        4. Abra o <strong>Bloco de Notas</strong><br>
+        5. Pressione <strong>Ctrl+V</strong> (colar)<br>
+        6. Salve como <code id="suggestedFilename">NF_Corrigida.xml</code><br>
+        <strong>⚠️ IMPORTANTE:</strong> No Bloco de Notas, ao salvar, mude "Tipo" para <strong>"Todos os arquivos"</strong> e digite o nome completo com <strong>.xml</strong> no final!
+      </div>
+    </div>
+
+    <h4 style="margin-top: 15px;">📄 Conteúdo do XML Corrigido:</h4>
+    <textarea id="xmlTextarea" readonly></textarea>
+    <div style="margin-top: 10px;">
+      <button class="action-btn reset" onclick="closeXmlOutput()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+let produtos = [];
+let conferencias = [];
+let historico = [];
+let originalXmlDoc = null;
+let correctedXmlString = '';
+
+let nfInfo = {
+  fornecedor: 'N/A',
+  numeroNF: 'N/A',
+  dataEmissaoNF: 'N/A'
+};
+
+const VERSION_DATE = new Date(2026, 11, 12, 14, 30);
+
+function formatarVersao(data) {
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+  const dia = String(data.getDate()).padStart(2, '0');
+  const hora = String(data.getHours()).padStart(2, '0');
+  const minuto = String(data.getMinutes()).padStart(2, '0');
+  return `v${ano}.${mes}.${dia} - ${hora}:${minuto}`;
+}
+
+function detectarSandbox() {
+  try {
+    // Verifica se está em ambiente sandboxed (pré-visualização)
+    const isSandboxed = window.self !== window.top ||
+                       !window.location.protocol.startsWith('http') ||
+                       window.location.hostname === '' ||
+                       window.location.hostname === 'null';
+    return isSandboxed;
+  } catch (e) {
+    return true; // Se der erro, assume sandbox
+  }
+}
+
+function aplicarVersao() {
+  const versao = formatarVersao(VERSION_DATE);
+  const badge = document.getElementById('versionBadge');
+  if (badge) {
+    badge.textContent = versao;
+    badge.title = `Versão: ${versao}\nClique para copiar`;
+  }
+}
+
+function copiarVersao() {
+  const versao = formatarVersao(VERSION_DATE);
+  navigator.clipboard.writeText(versao).then(() => {
+    showStatus(`Versão copiada: ${versao}`, true);
+  }).catch(() => {
+    const textarea = document.createElement('textarea');
+    textarea.value = versao;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    showStatus(`Versão copiada: ${versao}`, true);
+  });
+}
+
+function showStatus(message, isSuccess = true) {
+  const statusDiv = document.getElementById('statusMessage');
+  statusDiv.textContent = message;
+  statusDiv.className = `status-message ${isSuccess ? 'status-success' : 'status-error'}`;
+  statusDiv.style.display = 'block';
+  setTimeout(() => {
+    statusDiv.style.display = 'none';
+  }, 5000);
+}
+
+document.getElementById('dataHoje').textContent = new Date().toLocaleDateString('pt-BR');
+
+function formatarDataNF(dataStr) {
+  if (!dataStr) return 'N/A';
+  const dateParts = dataStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (dateParts) {
+    return `${dateParts[3]}/${dateParts[2]}/${dateParts[1]}`;
+  }
+  return dataStr;
+}
+
+function atualizarNfInfoUI() {
+  document.getElementById('nfFornecedor').textContent = nfInfo.fornecedor;
+  document.getElementById('nfNumero').textContent = nfInfo.numeroNF;
+  document.getElementById('nfDataEmissao').textContent = nfInfo.dataEmissaoNF;
+}
+
+function atualizarTabelas(highlight = null, remove = false) {
+  const tbodyResumo = document.querySelector('#tabelaResumo tbody');
+  tbodyResumo.innerHTML = '';
+  produtos.forEach((p, i) => {
+    const qtdConf = conferencias[i] || 0;
+    let status = '';
+    if (qtdConf === p.quantidade) {
+      status = '<span class="ok">✔️ OK</span>';
+    } else if (qtdConf > p.quantidade) {
+      status = '<span class="amais">⚠️ A mais</span>';
+    } else {
+      status = '<span class="faltando">❌ Faltando</span>';
+    }
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.codigo}</td>
+      <td class="ean-cell-editable" data-index="${i}">${p.ean || 'SEM EAN'}</td>
+      <td>${p.descricao}</td>
+      <td>${p.quantidade}</td>
+      <td>${qtdConf}</td>
+      <td>${status}</td>
+      <td>
+        <button class="btn-sub" onclick="removerUnidade(${i})">➖</button>
+        <button class="btn-add" onclick="adicionarUnidade(${i})">➕</button>
+      </td>
+    `;
+    if (highlight === i) {
+      tr.style.backgroundColor = remove ? '#f8d7da' : '#d4edda';
+      setTimeout(() => tr.style.backgroundColor = '', 500);
+    }
+    tbodyResumo.appendChild(tr);
+  });
+
+  const tbodyHist = document.querySelector('#tabelaHistorico tbody');
+  tbodyHist.innerHTML = '';
+  historico.forEach((h, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${h.codigo}</td>
+      <td>${h.ean || 'SEM EAN'}</td>
+      <td>${h.descricao}</td>
+      <td>${h.dataHora}</td>
+    `;
+    if (idx === historico.length - 1 && !remove) tr.style.backgroundColor = '#fff3cd';
+    tbodyHist.appendChild(tr);
+  });
+
+  atualizarNfInfoUI();
+}
+
+document.getElementById('xmlInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    try {
+      const parser = new DOMParser();
+      originalXmlDoc = parser.parseFromString(evt.target.result, 'text/xml');
+
+      const parseError = originalXmlDoc.getElementsByTagName('parsererror');
+      if (parseError.length > 0) {
+        showStatus('Erro ao processar XML. Verifique se o arquivo é válido.', false);
+        return;
+      }
+
+      const ide = originalXmlDoc.getElementsByTagName('ide')[0];
+      if (ide) {
+        const nNF = ide.getElementsByTagName('nNF')[0]?.textContent?.trim() || 'N/A';
+        let dhEmi = ide.getElementsByTagName('dhEmi')[0]?.textContent?.trim() || '';
+        if (!dhEmi) dhEmi = ide.getElementsByTagName('dEmi')[0]?.textContent?.trim() || 'N/A';
+        if (!dhEmi) dhEmi = ide.getElementsByTagName('dhSaiEnt')[0]?.textContent?.trim() || 'N/A';
+
+        nfInfo.numeroNF = nNF;
+        nfInfo.dataEmissaoNF = formatarDataNF(dhEmi);
+      } else {
+        nfInfo.numeroNF = 'N/A';
+        nfInfo.dataEmissaoNF = 'N/A';
+      }
+
+      const emit = originalXmlDoc.getElementsByTagName('emit')[0];
+      if (emit) {
+        nfInfo.fornecedor = emit.getElementsByTagName('xNome')[0]?.textContent?.trim() || 'N/A';
+      } else {
+        nfInfo.fornecedor = 'N/A';
+      }
+
+      const itens = originalXmlDoc.getElementsByTagName('det');
+      produtos = [];
+      conferencias = [];
+      historico = [];
+
+      for (let i = 0; i < itens.length; i++) {
+        const prod = itens[i].getElementsByTagName('prod')[0];
+        if (!prod) continue;
+        const codigo = prod.getElementsByTagName('cProd')[0]?.textContent?.trim() || '';
+        const descricao = prod.getElementsByTagName('xProd')[0]?.textContent?.trim() || '';
+        let ean = prod.getElementsByTagName('cEAN')[0]?.textContent?.trim() || '';
+        if (!ean || ean === 'SEM GTIN' || ean === '0' || ean === '') ean = prod.getElementsByTagName('cEANTrib')[0]?.textContent?.trim() || '';
+        if (!ean || ean === 'SEM GTIN' || ean === '0' || ean === '') ean = 'N/A';
+
+        const qRaw = prod.getElementsByTagName('qCom')[0]?.textContent || '0';
+        const quantidade = parseFloat(qRaw.replace(',', '.')) || 0;
+        produtos.push({ codigo, descricao, ean, quantidade });
+        conferencias.push(0);
+      }
+      atualizarTabelas();
+      showStatus(`XML carregado com sucesso! ${produtos.length} produto(s) encontrado(s).`, true);
+    } catch (error) {
+      console.error('Erro ao carregar XML:', error);
+      showStatus('Erro ao carregar XML: ' + error.message, false);
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('codigoInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const code = this.value.trim();
+    if (!code) {
+        alert('Por favor, digite ou escaneie um código.');
+        return;
+    }
+    const idx = produtos.findIndex(p => p.ean === code || p.codigo === code);
+    if (idx !== -1) {
+      adicionarUnidade(idx);
+    } else {
+      alert('Código não encontrado na NF. Verifique o código ou carregue a NF correta.');
+    }
+    this.value = '';
+  }
+});
+
+function adicionarUnidade(idx) {
+  conferencias[idx] = (conferencias[idx] || 0) + 1;
+  historico.push({
+    codigo: produtos[idx].codigo,
+    ean: produtos[idx].ean,
+    descricao: produtos[idx].descricao,
+    dataHora: new Date().toLocaleString('pt-BR')
+  });
+  atualizarTabelas(idx, false);
+}
+
+function removerUnidade(idx) {
+  if (conferencias[idx] > 0) {
+    conferencias[idx]--;
+    for (let i = historico.length - 1; i >= 0; i--) {
+      if (historico[i].codigo === produtos[idx].codigo || historico[i].ean === produtos[idx].ean) {
+        historico.splice(i, 1);
+        break;
+      }
+    }
+    atualizarTabelas(idx, true);
+  }
+}
+
+function resetar() {
+  if (confirm('Deseja realmente reiniciar a conferência? Todos os dados serão perdidos.')) {
+    produtos = [];
+    conferencias = [];
+    historico = [];
+    nfInfo = { fornecedor: 'N/A', numeroNF: 'N/A', dataEmissaoNF: 'N/A' };
+    originalXmlDoc = null;
+    correctedXmlString = '';
+    document.getElementById('xmlOutput').style.display = 'none';
+    document.getElementById('xmlTextarea').value = '';
+    atualizarTabelas();
+    showStatus('Conferência reiniciada!', true);
+  }
+}
+
+function getProductSummaryForHistoricoItem(historicoItem) {
+  const pIndex = produtos.findIndex(p => p.codigo === historicoItem.codigo || p.ean === historicoItem.ean);
+  if (pIndex !== -1) {
+    const product = produtos[pIndex];
+    const qtdNF = product.quantidade;
+    const qtdConf = conferencias[pIndex] || 0;
+    let status = '';
+    if (qtdConf === qtdNF) status = 'OK';
+    else if (qtdConf > qtdNF) status = 'A mais';
+    else status = 'Faltando';
+    return { qtdNF, qtdConf, status };
+  }
+  return { qtdNF: 0, qtdConf: 0, status: 'Produto não encontrado na NF' };
+}
+
+function getFileNameBase() {
+    const nfNumberClean = nfInfo.numeroNF && nfInfo.numeroNF !== 'N/A' ? nfInfo.numeroNF.replace(/\D/g, '') : 'Conferencia';
+    return `conferencia_historico_NF_${nfNumberClean}`;
+}
+
+function getXmlFileName() {
+    const nfNumberClean = nfInfo.numeroNF && nfInfo.numeroNF !== 'N/A' ? nfInfo.numeroNF.replace(/\D/g, '') : 'Conferencia';
+    return `NF_Corrigida_EAN_${nfNumberClean}.xml`;
+}
+
+function exportCSV() {
+  if (historico.length === 0) {
+    showStatus('Nenhum dado para exportar!', false);
+    return;
+  }
+  let csv = `Fornecedor;${nfInfo.fornecedor}\r\n`;
+  csv += `Numero da NF;${nfInfo.numeroNF}\r\n`;
+  csv += `Data de Emissao;${nfInfo.dataEmissaoNF}\r\n\r\n`;
+  csv += 'Código;EAN;Descrição;Qtd NF;Qtd Conf.;Status;Data/Hora\r\n';
+  historico.forEach(h => {
+    const { qtdNF, qtdConf, status } = getProductSummaryForHistoricoItem(h);
+    csv += `${h.codigo};${h.ean || ''};${h.descricao};${qtdNF};${qtdConf};${status};${h.dataHora}\r\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${getFileNameBase()}.csv`;
+  a.click();
+  showStatus('CSV exportado com sucesso!', true);
+}
+
+function exportExcel() {
+  if (historico.length === 0) {
+    showStatus('Nenhum dado para exportar!', false);
+    return;
+  }
+  const wb = XLSX.utils.book_new();
+  const nfData = [
+    ['Fornecedor', nfInfo.fornecedor],
+    ['Número da NF', nfInfo.numeroNF],
+    ['Data de Emissão', nfInfo.dataEmissaoNF]
+  ];
+  const wsNF = XLSX.utils.aoa_to_sheet(nfData);
+  XLSX.utils.book_append_sheet(wb, wsNF, 'Info NF');
+
+  const historicoData = historico.map(h => {
+    const { qtdNF, qtdConf, status } = getProductSummaryForHistoricoItem(h);
+    return {
+      Código: h.codigo,
+      EAN: h.ean || '',
+      Descrição: h.descricao,
+      'Qtd NF': qtdNF,
+      'Qtd Conf.': qtdConf,
+      Status: status,
+      'Data/Hora': h.dataHora
+    };
+  });
+
+  const wsHistorico = XLSX.utils.json_to_sheet(historicoData);
+  const wscolsHistorico = [];
+  if (historicoData.length > 0) {
+    Object.keys(historicoData[0]).forEach(colKey => {
+      let maxLen = colKey.length;
+      historicoData.forEach(row => {
+        if (row[colKey] !== null && row[colKey] !== undefined) {
+          maxLen = Math.max(maxLen, String(row[colKey]).length);
+        }
+      });
+      wscolsHistorico.push({ wch: maxLen + 2 });
+    });
+    wsHistorico['!cols'] = wscolsHistorico;
+  }
+
+  XLSX.utils.book_append_sheet(wb, wsHistorico, 'Historico de Conferencia');
+  XLSX.writeFile(wb, `${getFileNameBase()}.xlsx`);
+  showStatus('Excel exportado com sucesso!', true);
+}
+
+function exportPDF() {
+  if (historico.length === 0) {
+    showStatus('Nenhum dado para exportar!', false);
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const totalConferredUnits = historico.length;
+  const conferenceDate = new Date().toLocaleDateString('pt-BR');
+  const body = historico.map(h => {
+    const { qtdNF, qtdConf, status } = getProductSummaryForHistoricoItem(h);
+    return [h.codigo, h.ean || 'SEM EAN', h.descricao, qtdNF, qtdConf, status, h.dataHora];
+  });
+
+  const drawHeader = function(data) {
+    doc.setFontSize(12);
+    doc.text(`Relatório de Conferência de Mercadorias`, data.settings.margin.left, 10);
+    doc.setFontSize(10);
+    doc.text(`Data da Conferência: ${conferenceDate}`, data.settings.margin.left, 16);
+    doc.text(`Fornecedor: ${nfInfo.fornecedor}`, data.settings.margin.left, 22);
+    doc.text(`Número da NF: ${nfInfo.numeroNF}`, doc.internal.pageSize.width / 2, 22, { align: 'center' });
+    doc.text(`Data de Emissão da NF: ${nfInfo.dataEmissaoNF}`, doc.internal.pageSize.width - data.settings.margin.right, 22, { align: 'right' });
+  };
+
+  const drawFooter = function(data) {
+    let pageNumberStr = `Página ${data.pageNumber} de ${doc.internal.getNumberOfPages()}`;
+    doc.setFontSize(8);
+    doc.text(pageNumberStr, doc.internal.pageSize.width / 2, doc.internal.pageSize.height - 10, { align: 'center' });
+    doc.text(`Total de unidades conferidas: ${totalConferredUnits}`, data.settings.margin.left, doc.internal.pageSize.height - 10);
+  };
+
+  doc.autoTable({
+    startY: 30,
+    head: [['Código', 'EAN', 'Descrição', 'Qtd NF', 'Qtd Conf.', 'Status', 'Data/Hora']],
+    body: body,
+    styles: { fontSize: 7, cellPadding: 1, overflow: 'linebreak', halign: 'center' },
+    headStyles: { fillColor: [0, 123, 255], textColor: 255, fontStyle: 'bold', halign: 'center' },
+    columnStyles: { 2: { cellWidth: 50, halign: 'left' } },
+    theme: 'grid',
+    margin: { top: 30, right: 10, left: 10, bottom: 20 },
+    didDrawPage: function (data) { drawHeader(data); drawFooter(data); }
+  });
+
+  doc.save(`${getFileNameBase()}.pdf`);
+  showStatus('PDF exportado com sucesso!', true);
+}
+
+async function generateCorrectedXML() {
+    console.log('=== INICIANDO GERAÇÃO DE XML CORRIGIDO ===');
+
+    if (!originalXmlDoc) {
+        alert('⚠️ Carregue o XML original primeiro!\n\n1. Clique em "Escolher Arquivo"\n2. Selecione seu arquivo XML\n3. Depois clique em "Gerar XML Corrigido"');
+        return;
+    }
+
+    if (!produtos || produtos.length === 0) {
+        alert('⚠️ Nenhum produto encontrado no XML carregado.');
+        return;
+    }
+
+    try {
+        const newXmlDoc = originalXmlDoc.cloneNode(true);
+        const dets = newXmlDoc.getElementsByTagName('det');
+
+        let updatedCount = 0;
+        let notFoundCount = 0;
+
+        produtos.forEach(productToUpdate => {
+            let found = false;
+            for (let i = 0; i < dets.length; i++) {
+                const det = dets[i];
+                const prod = det.getElementsByTagName('prod')[0];
+                if (prod) {
+                    const cProdElement = prod.getElementsByTagName('cProd')[0];
+                    if (cProdElement && cProdElement.textContent && cProdElement.textContent.trim() === productToUpdate.codigo) {
+                        const eanValue = (productToUpdate.ean === 'N/A' || productToUpdate.ean === 'SEM EAN' || productToUpdate.ean === 'SEM GTIN') ? '' : productToUpdate.ean;
+
+                        let cEANElement = prod.getElementsByTagName('cEAN')[0];
+                        if (!cEANElement) {
+                            cEANElement = newXmlDoc.createElement('cEAN');
+                            prod.insertBefore(cEANElement, prod.firstChild);
+                        }
+                        cEANElement.textContent = eanValue;
+
+                        let cEANTribElement = prod.getElementsByTagName('cEANTrib')[0];
+                        if (!cEANTribElement) {
+                            cEANTribElement = newXmlDoc.createElement('cEANTrib');
+                            prod.appendChild(cEANTribElement);
+                        }
+                        cEANTribElement.textContent = eanValue;
+
+                        found = true;
+                        updatedCount++;
+                        break;
+                    }
+                }
+            }
+            if (!found) notFoundCount++;
+        });
+
+        const serializer = new XMLSerializer();
+        correctedXmlString = serializer.serializeToString(newXmlDoc);
+
+        const xmlOutput = document.getElementById('xmlOutput');
+        const xmlTextarea = document.getElementById('xmlTextarea');
+        const xmlStatusText = document.getElementById('xmlStatusText');
+        const sandboxWarning = document.getElementById('sandboxWarning');
+        const suggestedFilename = document.getElementById('suggestedFilename');
+
+        xmlTextarea.value = correctedXmlString;
+        xmlStatusText.textContent = `${updatedCount} produto(s) atualizado(s). ${notFoundCount > 0 ? notFoundCount + ' não encontrado(s).' : ''}`;
+        suggestedFilename.textContent = getXmlFileName();
+        xmlOutput.style.display = 'block';
+
+        // Detecta sandbox e mostra aviso
+        if (detectarSandbox()) {
+            sandboxWarning.style.display = 'block';
+        } else {
+            sandboxWarning.style.display = 'none';
+            // Tenta abrir diálogo de salvar automaticamente
+            try {
+                const fileHandle = await window.showSaveFilePicker({
+                    suggestedName: getXmlFileName(),
+                    types: [{ description: 'Arquivo XML', accept: { 'application/xml': ['.xml'] } }]
+                });
+                const writable = await fileHandle.createWritable();
+                await writable.write(correctedXmlString);
+                await writable.close();
+                showStatus(`✅ XML salvo em: ${fileHandle.name}`, true);
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.warn('Save dialog falhou:', err);
+                }
+            }
+        }
+
+        xmlOutput.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    } catch (error) {
+        console.error('Erro ao gerar XML:', error);
+        alert('❌ Erro: ' + error.message);
+    }
+}
+
+function downloadMethod1() {
+    if (!correctedXmlString) { alert('Gere o XML primeiro.'); return; }
+    try {
+        if (window.showSaveFilePicker) {
+            window.showSaveFilePicker({
+                suggestedName: getXmlFileName(),
+                types: [{ description: 'Arquivo XML', accept: { 'application/xml': ['.xml'] } }]
+            }).then(handle => handle.createWritable()).then(w => {
+                w.write(correctedXmlString); w.close();
+                showStatus('✅ XML salvo!', true);
+            }).catch(e => { if (e.name !== 'AbortError') downloadMethod2(); });
+        } else {
+            downloadMethod2();
+        }
+    } catch (e) { downloadMethod2(); }
+}
+
+function downloadMethod2() {
+    if (!correctedXmlString) { alert('Gere o XML primeiro.'); return; }
+    try {
+        const blob = new Blob([correctedXmlString], { type: 'application/xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = getXmlFileName();
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+        showStatus('✅ Download iniciado! Verifique a pasta Downloads.', true);
+    } catch (e) { alert('Erro: ' + e.message); }
+}
+
+function downloadMethod3() {
+    if (!correctedXmlString) { alert('Gere o XML primeiro.'); return; }
+    try {
+        const encodedXml = encodeURIComponent(correctedXmlString);
+        const dataUri = `data:application/xml;charset=utf-8,${encodedXml}`;
+        const newWindow = window.open(dataUri, '_blank');
+        if (newWindow) {
+            newWindow.document.title = getXmlFileName();
+            showStatus('✅ XML aberto! Pressione Ctrl+S para salvar.', true);
+        } else {
+            alert('Popup bloqueado. Use outro método.');
+        }
+    } catch (e) { alert('Erro: ' + e.message); }
+}
+
+function copyToClipboard() {
+    if (!correctedXmlString) { alert('Gere o XML primeiro.'); return; }
+    try {
+        navigator.clipboard.writeText(correctedXmlString).then(() => {
+            showStatus('✅ XML copiado! Cole no Bloco de Notas e salve como .xml', true);
+        }).catch(() => {
+            const textarea = document.createElement('textarea');
+            textarea.value = correctedXmlString;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showStatus('✅ XML copiado! Cole no Bloco de Notas e salve como .xml', true);
+        });
+    } catch (e) { alert('Erro: ' + e.message); }
+}
+
+function closeXmlOutput() {
+    document.getElementById('xmlOutput').style.display = 'none';
+}
+
+document.addEventListener('click', function(event) {
+  if (event.target.classList.contains('ean-cell-editable')) {
+    editEANInline(event.target);
+  }
+});
+
+function editEANInline(cellElement) {
+  if (cellElement.querySelector('input')) return;
+  const idx = parseInt(cellElement.dataset.index, 10);
+  const currentEAN = produtos[idx].ean === 'N/A' || produtos[idx].ean === 'SEM EAN' ? '' : produtos[idx].ean;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.value = currentEAN;
+  input.style.width = '100%';
+  input.style.boxSizing = 'border-box';
+  input.style.border = 'none';
+  input.style.textAlign = 'center';
+  cellElement.innerHTML = '';
+  cellElement.appendChild(input);
+  input.focus();
+  const saveChanges = () => {
+    const newEAN = input.value.trim();
+    let finalEAN = newEAN === '' ? 'N/A' : newEAN;
+    produtos[idx].ean = finalEAN;
+    cellElement.innerHTML = finalEAN;
+    cellElement.classList.remove('editing');
+    showStatus(`EAN atualizado para: ${finalEAN}`, true);
+  };
+  input.addEventListener('blur', saveChanges);
+  input.addEventListener('keydown', function(e) { if (e.key === 'Enter') input.blur(); });
+}
+
+window.onload = function() {
+  atualizarNfInfoUI();
+  aplicarVersao();
+  const badge = document.getElementById('versionBadge');
+  if (badge) badge.addEventListener('click', copiarVersao);
+};
+</script>
+</body>
+</html>
